@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "663485673786",
+    "project_id": "stick4guides",
+    "storage_bucket": "stick4guides.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:663485673786:android:057edd7b4d6ec4b8b2a003",
+        "android_client_info": {
+          "package_name": "com.example.stick4guides"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIWK-Ff28txarnoMI5Z3poqIMR3hW8k3w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

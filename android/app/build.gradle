@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+
+    // Add the Google services Gradle plugin
+    id 'com.google.gms.google-services'
+    id 'dev.flutter.flutter-gradle-plugin'
+}
+
+android {
+    namespace = "com.example.stick4guides"
+    //compileSdk = flutter.compileSdkVersion
+    compileSdk 35
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true      // Enable core library desugaring
+    }
+
+    kotlinOptions {
+        //jvmTarget = JavaVersion.VERSION_17
+        jvmTarget = "17"
+    }
+
+    //compileSdkVersion 35
+    defaultConfig {
+        applicationId "com.example.stick4guides"
+        minSdkVersion 23
+        targetSdkVersion 35
+        versionCode 1  // Manually set versionCode
+        versionName "1.0.0"  // Manually set versionName
+        multiDexEnabled true // ✅ Enable if you have many dependencies
+    }
+
+
+
+
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.debug
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+    // Import the Firebase BoM (Bill of Materials)
+    implementation platform ('com.google.firebase:firebase-bom:33.6.0') // Latest version of Firebase BOM
+
+    // Add the Firebase Analytics dependency
+    implementation 'com.google.firebase:firebase-analytics'
+
+    // Add other Firebase dependencies you want to use
+    // For example:
+    implementation 'com.google.firebase:firebase-auth'       // Firebase Authentication
+    implementation 'com.google.firebase:firebase-database'   // Firebase Realtime Database
+    implementation 'com.google.firebase:firebase-firestore'  // Firebase Firestore (optional)
+
+}

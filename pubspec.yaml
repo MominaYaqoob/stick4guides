@@ -1,0 +1,53 @@
+name: stick4guides
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase dependencies
+  firebase_core: ^3.10.0
+  firebase_auth: ^5.4.0
+  cloud_firestore: ^5.6.1
+  firebase_messaging: ^15.2.2  # Added for push notifications
+
+  # Local notifications for alerts
+  flutter_local_notifications: ^19.1.0  # Added for handling notifications
+
+  # HTTP requests (useful for external API calls)
+  http: ^1.3.0  # Added for making HTTP requests (if needed)
+
+  # State management (optional but useful)
+  provider: ^6.0.5  # Added for state management
+  fluttertoast: ^8.2.2
+  # Cupertino icons
+  cupertino_icons: ^1.0.8
+  geolocator: ^11.0.0
+  audioplayers: 6.4.0
+  google_maps_flutter: ^2.5.0
+  geocoding: ^3.0.0
+  get: ^4.6.6
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/alarm.mp3
+
+flutter_launcher_icons:  # Correct key name
+  android: true  # Fixed typo: "andriod" -> "android"
+  ios: true
+  image_path: "assets/logo.png"  # Ensure this matches the assets path

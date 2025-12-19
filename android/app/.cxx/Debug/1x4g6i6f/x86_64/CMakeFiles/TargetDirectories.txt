@@ -1,0 +1,2 @@
+C:/Users/Momina Yaqoob/AndroidStudioProjects/stick4guides/android/app/.cxx/Debug/1x4g6i6f/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/Momina Yaqoob/AndroidStudioProjects/stick4guides/android/app/.cxx/Debug/1x4g6i6f/x86_64/CMakeFiles/rebuild_cache.dir
