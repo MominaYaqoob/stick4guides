@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'theme/app_theme.dart';
 
 class FriendsListScreen extends StatefulWidget {
   @override
@@ -111,7 +112,7 @@ class _FriendsListScreenState extends State<FriendsListScreen> {
       _loadPendingRequests();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Friend request sent')),
+        const SnackBar(content: Text('Friend request sent')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -133,7 +134,7 @@ class _FriendsListScreenState extends State<FriendsListScreen> {
         if (doc['users'].contains(friendId)) {
           await _firestore.collection('friends').doc(doc.id).delete();
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Friend removed')),
+            const SnackBar(content: Text('Friend removed')),
           );
           _loadFriends();
           return;
@@ -154,67 +155,80 @@ class _FriendsListScreenState extends State<FriendsListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          'Stick4Guide',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.bold,
-            fontSize: 22, // ✅ Increased font size
-            color: Colors.blue, // ✅ Text color blue
-          ),
-        ),
-        centerTitle: true,
+        title: const Text('Find Friends'),
       ),
-      backgroundColor: Colors.blue.shade50,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            TextField(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: TextField(
               onChanged: (query) => setState(() => searchText = query),
               decoration: InputDecoration(
-                hintText: 'Search',
-                hintStyle: TextStyle(color: Colors.blue), // ✅ Hint text blue
-                prefixIcon: Icon(Icons.search, color: Colors.blue),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide(color: Colors.blue),
+                hintText: 'Search by email',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: searchText.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 20),
+                        onPressed: () => setState(() => searchText = ''),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+          if (friendsList.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${friendsList.length} friend${friendsList.length == 1 ? '' : 's'} connected',
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                 ),
               ),
             ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                itemCount: displayUsers.length,
-                itemBuilder: (context, index) {
-                  var user = displayUsers[index];
-                  String userEmail = user['email'];
-                  String userId = user['id'];
+          Expanded(
+            child: displayUsers.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.person_search, size: 56, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        Text(
+                          searchText.isEmpty ? 'No family members found' : 'No results for "$searchText"',
+                          style: TextStyle(color: Colors.grey.shade600),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    itemCount: displayUsers.length,
+                    itemBuilder: (context, index) {
+                      var user = displayUsers[index];
+                      String userEmail = user['email'];
+                      String userId = user['id'];
 
-                  bool isFriend = friendsList.any((friend) => friend['friendId'] == userId);
-                  bool isPending = pendingRequests.any((request) => request['toUserId'] == userId);
+                      bool isFriend = friendsList.any((friend) => friend['friendId'] == userId);
+                      bool isPending = pendingRequests.any((request) => request['toUserId'] == userId);
 
-                  return UserCard(
-                    name: userEmail,
-                    isFriend: isFriend,
-                    isPending: isPending,
-                    onAddFriend: () {
-                      if (!isFriend && !isPending) _sendFriendRequest(userId);
+                      return UserCard(
+                        name: userEmail,
+                        isFriend: isFriend,
+                        isPending: isPending,
+                        onAddFriend: () {
+                          if (!isFriend && !isPending) _sendFriendRequest(userId);
+                        },
+                        onUnfriend: () {
+                          if (isFriend) {
+                            _unfriendUser(userId);
+                          }
+                        },
+                      );
                     },
-                    onUnfriend: () {
-                      if (isFriend) {
-                        _unfriendUser(userId);
-                      }
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -238,39 +252,50 @@ class UserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      color: Colors.blue.shade800,
-      margin: EdgeInsets.symmetric(vertical: 8),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: Colors.blue.shade50,
-                  child: Icon(Icons.person, color: Colors.blue),
-                ),
-                SizedBox(width: 10),
-                Text(name, style: TextStyle(color: Colors.white, fontSize: 16)),
-              ],
+            CircleAvatar(
+              backgroundColor: AppColors.primary.withOpacity(0.1),
+              child: const Icon(Icons.person, color: AppColors.primary),
             ),
-            ElevatedButton(
-              onPressed: isFriend ? onUnfriend : (isPending ? null : onAddFriend),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white, //  Always white background
-                disabledBackgroundColor: Colors.white, //  Keeps "Pending" button white
-              ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Text(
-                isFriend ? 'Unfriend' : (isPending ? 'Pending' : 'Add Friend'),
-                style: TextStyle(
-                  color: Colors.blue, //  Makes text blue
-                ),
+                name,
+                style: const TextStyle(fontSize: 15),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-
-
+            const SizedBox(width: 8),
+            if (isFriend)
+              OutlinedButton(
+                onPressed: onUnfriend,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: const BorderSide(color: AppColors.error),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                child: const Text('Unfriend', style: TextStyle(fontSize: 13)),
+              )
+            else if (isPending)
+              OutlinedButton(
+                onPressed: null,
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                child: const Text('Pending', style: TextStyle(fontSize: 13)),
+              )
+            else
+              ElevatedButton(
+                onPressed: onAddFriend,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  minimumSize: const Size(0, 36),
+                ),
+                child: const Text('Add', style: TextStyle(fontSize: 13)),
+              ),
           ],
         ),
       ),

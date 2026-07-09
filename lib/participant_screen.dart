@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'theme/app_theme.dart';
 
 class ParticipantScreen extends StatefulWidget {
   @override
@@ -11,97 +12,99 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  Widget _sectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.blue, // Background color
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white), // Back arrow
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Center(
-          child: Text(
-            "Stick4Guide",
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: Colors.white, // White text
-            ),
-          ),
-        ),
+        title: const Text("Friends & Requests"),
       ),
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            /// Requests Title
-            SizedBox(height: 30),
-            Text(
-              "Requests",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
-              ),
-            ),
-            SizedBox(height: 10),
-
-            /// Pending Friend Requests
+            _sectionHeader("Pending Requests"),
             StreamBuilder<List<Map<String, dynamic>>>(
               stream: getPendingRequests(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator());
+                  return const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return SizedBox();
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(
+                      "No pending requests",
+                      style: TextStyle(color: Colors.grey.shade600),
+                      textAlign: TextAlign.center,
+                    ),
+                  );
                 }
 
                 List<Map<String, dynamic>> requests = snapshot.data!;
                 return Column(
                   children: requests.map((request) {
                     return Card(
-                      margin: EdgeInsets.all(10),
-                      color: Colors.blue.shade100,
                       child: Padding(
-                        padding: const EdgeInsets.all(10.0),
+                        padding: const EdgeInsets.all(12),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            /// Sender Email + Icon + Accept Button Inline
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    CircleAvatar(
-                                      backgroundColor: Colors.blue,
-                                      child: Icon(Icons.person, color: Colors.white),
-                                    ),
-                                    SizedBox(width: 10),
-                                    Text(
-                                      request['senderName'],
-                                      style: TextStyle(fontSize: 16),
-                                    ),
-                                  ],
+                                CircleAvatar(
+                                  backgroundColor: AppColors.primary.withOpacity(0.1),
+                                  child: const Icon(Icons.person, color: AppColors.primary),
                                 ),
-                                TextButton(
-                                  onPressed: () => acceptRequest(request),
-                                  child: Text("Accept",
-                                      style: TextStyle(color: Colors.green)),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    request['senderName'],
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-
-                            /// Reject Button Below
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: () => rejectRequest(request),
-                                child: Text("Reject",
-                                    style: TextStyle(color: Colors.red)),
-                              ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () => rejectRequest(request),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppColors.error,
+                                      side: const BorderSide(color: AppColors.error),
+                                    ),
+                                    child: const Text("Reject"),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () => acceptRequest(request),
+                                    child: const Text("Accept"),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -112,58 +115,61 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
               },
             ),
 
-            /// Friends List
+            _sectionHeader("Friends"),
             StreamBuilder<List<Map<String, dynamic>>>(
               stream: getFriends(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator());
+                  return const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(child: Text("No friends yet"));
+                  return Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      children: [
+                        Icon(Icons.people_outline, size: 48, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        Text(
+                          "No friends yet",
+                          style: TextStyle(color: Colors.grey.shade600),
+                        ),
+                      ],
+                    ),
+                  );
                 }
 
                 List<Map<String, dynamic>> friends = snapshot.data!;
-                return Column(
-                  children: [
-                    SizedBox(height: 30),
-                    Text(
-                      "Friends",
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemCount: friends.length,
-                      itemBuilder: (context, index) {
-                        var friend = friends[index];
-                        return Card(
-                          margin: EdgeInsets.all(10),
-                          color: Colors.blue.shade100,
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.blue,
-                              child: Icon(Icons.person, color: Colors.white),
-                            ),
-                            title: Text(friend['friendName']),
-                            trailing: TextButton(
-                              onPressed: () => unfriend(friend['id']),
-                              child: Text("Unfriend",
-                                  style: TextStyle(color: Colors.red)),
-                            ),
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: friends.length,
+                  itemBuilder: (context, index) {
+                    var friend = friends[index];
+                    return Card(
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: AppColors.primary.withOpacity(0.1),
+                          child: const Icon(Icons.person, color: AppColors.primary),
+                        ),
+                        title: Text(friend['friendName']),
+                        trailing: TextButton(
+                          onPressed: () => unfriend(friend['id']),
+                          child: const Text(
+                            "Unfriend",
+                            style: TextStyle(color: AppColors.error),
                           ),
-                        );
-                      },
-                    ),
-                  ],
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -219,25 +225,25 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
         transaction.delete(requestRef);
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Friend request accepted!'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Friend request accepted!')),
+      );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Error accepting request: $e'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error accepting request: $e')),
+      );
     }
   }
 
   Future<void> rejectRequest(Map<String, dynamic> request) async {
     try {
       await _firestore.collection('friend_requests').doc(request['id']).delete();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Friend request rejected!'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Friend request rejected!')),
+      );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error rejecting request: $e')),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error rejecting request: $e')),
       );
     }
   }
@@ -276,7 +282,7 @@ class _ParticipantScreenState extends State<ParticipantScreen> {
     try {
       await _firestore.collection('friends').doc(friendDocId).delete();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Friend removed successfully')),
+        const SnackBar(content: Text('Friend removed successfully')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(

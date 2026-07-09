@@ -3,17 +3,22 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'firebase_options.dart';
 import 'SignIn.dart';
 import 'blind_dashboard.dart';
 import 'family_dashboard.dart';
+import 'theme/app_theme.dart';
 
 /// **Background Notification Handler**
+@pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   print("🔔 Background Notification Received: ${message.notification?.title}");
 }
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
@@ -26,9 +31,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Stick4Guide',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
+      theme: buildAppTheme(),
       home: AuthWrapper(),
     );
   }

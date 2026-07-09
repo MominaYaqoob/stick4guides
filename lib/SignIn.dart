@@ -3,9 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'blind_dashboard.dart';
 import 'family_dashboard.dart';
-import 'SignUp.dart'; // Import SignUp screen for new account creation
+import 'SignUp.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-
+import 'theme/app_theme.dart';
 
 class SignIn extends StatefulWidget {
   @override
@@ -18,8 +18,8 @@ class _SignInState extends State<SignIn> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  bool _isLoading = false; // To show loading indicator during sign-in
-  bool _isPasswordVisible = false; // Toggle password visibility
+  bool _isLoading = false;
+  bool _isPasswordVisible = false;
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -50,12 +50,16 @@ class _SignInState extends State<SignIn> {
         final data = userDoc.data();
         String userRole = data?['role'] ?? 'None';
 
-        // Get FCM Token and Update in Firestore
-        String? fcmToken = await FirebaseMessaging.instance.getToken();
+        String? fcmToken;
+        try {
+          fcmToken = await FirebaseMessaging.instance.getToken();
+        } catch (_) {}
+
         await _firestore.collection('Users').doc(userCredential.user!.uid).update({
-          'fcmToken': fcmToken, // Update FCM Token on login
+          'fcmToken': fcmToken,
         });
 
+        if (!mounted) return;
         if (userRole == 'Blind') {
           Navigator.pushReplacement(
             context,
@@ -73,7 +77,27 @@ class _SignInState extends State<SignIn> {
         _showError("No user data found. Please sign up first.");
       }
     } on FirebaseAuthException catch (e) {
-      _showError(e.message ?? "An error occurred during sign-in.");
+      String message;
+      switch (e.code) {
+        case 'invalid-credential':
+        case 'invalid-login-credentials':
+        case 'wrong-password':
+        case 'user-not-found':
+          message = "Invalid email or password.";
+          break;
+        case 'user-disabled':
+          message = "This account has been disabled.";
+          break;
+        case 'too-many-requests':
+          message = "Too many attempts. Please try again later.";
+          break;
+        case 'network-request-failed':
+          message = "Network error. Check your internet connection.";
+          break;
+        default:
+          message = e.message ?? "An error occurred during sign-in.";
+      }
+      _showError(message);
     } finally {
       setState(() {
         _isLoading = false;
@@ -84,117 +108,132 @@ class _SignInState extends State<SignIn> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 50.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                "Stick4Guide",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 40.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 20),
+                Center(
+                  child: Image.asset(
+                    'assets/logo.png',
+                    height: 100,
+                    width: 100,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.visibility,
+                      size: 80,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 40),
+                const SizedBox(height: 16),
+                Text(
+                  "Stick4Guide",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Your trusted companion for independent mobility",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+                const SizedBox(height: 40),
 
-              // Label above the email field
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
+                Text(
                   "Email",
                   style: TextStyle(
-                    color: Colors.blue,
-                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-
-              // Email Field with Placeholder inside
-              TextFormField(
-                controller: _emailController,
-                decoration: InputDecoration(
-                  hintText: "Enter your email", // Placeholder inside the field
-                  prefixIcon: const Icon(Icons.email, color: Colors.blue),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    hintText: "Enter your email",
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Label above the password field
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
+                Text(
                   "Password",
                   style: TextStyle(
-                    color: Colors.blue,
-                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-
-              // Password Field with Placeholder inside and Eye Icon for visibility toggle
-              TextFormField(
-                controller: _passwordController,
-                obscureText: !_isPasswordVisible, // Toggle password visibility
-                decoration: InputDecoration(
-                  hintText: "Enter your password", // Placeholder inside the field
-                  prefixIcon: const Icon(Icons.lock, color: Colors.blue),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                      color: Colors.blue,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _isPasswordVisible = !_isPasswordVisible; // Toggle visibility
-                      });
-                    },
-                  ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-              const SizedBox(height: 40),
-
-              _isLoading
-                  ? CircularProgressIndicator()
-                  : ElevatedButton(
-                onPressed: _signIn,
-                child: const Text(
-                  "Sign In",
-                  style: TextStyle(color: Colors.white), // Set text color to white
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 15),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-              ),
-              const SizedBox(height: 30),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Don't have an account yet? "),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => SignUpPage()),
-                      );
-                    },
-                    child: const Text(
-                      "Sign Up!",
-                      style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: !_isPasswordVisible,
+                  decoration: InputDecoration(
+                    hintText: "Enter your password",
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                        color: AppColors.primary,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isPasswordVisible = !_isPasswordVisible;
+                        });
+                      },
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: 36),
+
+                SizedBox(
+                  height: 50,
+                  child: _isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : ElevatedButton(
+                          onPressed: _signIn,
+                          child: const Text("Sign In"),
+                        ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Don't have an account yet? ",
+                      style: TextStyle(color: Colors.grey.shade700),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => SignUpPage()),
+                        );
+                      },
+                      child: Text(
+                        "Sign Up",
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'config/app_config.dart';
 
 class NotificationService {
   static Future<void> sendSOSNotification({
@@ -8,7 +9,11 @@ class NotificationService {
     required String body,
   }) async {
     try {
-      String serverKey = "YOUR_SERVER_KEY_HERE"; // Replace with your Firebase Server Key
+      final serverKey = AppConfig.fcmServerKey;
+      if (serverKey == 'YOUR_SERVER_KEY_HERE' || serverKey.isEmpty) {
+        print('❌ FCM server key not configured. Set AppConfig.fcmServerKey in lib/config/app_config.dart');
+        return;
+      }
 
       var url = Uri.parse("https://fcm.googleapis.com/fcm/send");
 
